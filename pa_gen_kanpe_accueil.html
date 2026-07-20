@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PA GEN KANPE - Gestion de file d'attente intelligente</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary": "#0b3580",
+                    "on-primary-container": "#afc1ff",
+                    "primary-container": "#0047bb",
+                    "on-background": "#0b1c30",
+                    "inverse-surface": "#213145",
+                    "surface-container": "#e5eeff",
+                    "error": "#ba1a1a",
+                    "surface-container-low": "#eff4ff",
+                    "surface-container-highest": "#d3e4fe",
+                    "tertiary-fixed": "#dae2ff",
+                    "secondary-container": "#6bfe9c",
+                    "surface-container-high": "#dce9ff",
+                    "outline": "#737685",
+                    "secondary": "#006d37",
+                    "on-error-container": "#93000a",
+                    "on-surface-variant": "#434653",
+                    "outline-variant": "#c3c6d6",
+                    "tertiary-fixed-dim": "#b2c5ff",
+                    "surface": "#f8f9ff",
+                    "primary": "#00328a",
+                    "on-tertiary-fixed": "#001847",
+                    "surface-dim": "#cbdbf5",
+                    "on-secondary-fixed-variant": "#005228",
+                    "on-tertiary": "#ffffff",
+                    "primary-fixed-dim": "#b3c5ff",
+                    "on-primary-fixed": "#00174a",
+                    "surface-bright": "#f8f9ff",
+                    "on-primary-fixed-variant": "#003ea6",
+                    "background": "#f8f9ff",
+                    "primary-fixed": "#dbe1ff",
+                    "tertiary-container": "#2c4d98",
+                    "on-error": "#ffffff",
+                    "surface-container-lowest": "#ffffff",
+                    "on-primary": "#ffffff",
+                    "inverse-primary": "#b3c5ff",
+                    "secondary-fixed": "#6bfe9c",
+                    "on-secondary-container": "#00743a",
+                    "surface-tint": "#2156ca",
+                    "surface-variant": "#d3e4fe",
+                    "error-container": "#ffdad6",
+                    "secondary-fixed-dim": "#4ae183",
+                    "on-surface": "#0b1c30",
+                    "inverse-on-surface": "#eaf1ff",
+                    "on-secondary-fixed": "#00210c",
+                    "on-tertiary-fixed-variant": "#20438e",
+                    "on-tertiary-container": "#adc2ff",
+                    "on-secondary": "#ffffff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "section-gap": "48px",
+                    "stack-lg": "24px",
+                    "container-margin": "24px",
+                    "stack-sm": "4px",
+                    "base": "8px",
+                    "stack-md": "12px",
+                    "gutter": "16px"
+            },
+            "fontFamily": {
+                    "display-lg": ["Inter"],
+                    "label-md": ["Inter"],
+                    "label-sm": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "headline-lg-mobile": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "body-lg": ["Inter"]
+            },
+            "fontSize": {
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .tonal-card {
+            background: #ffffff;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.03);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .tonal-card:hover {
+            box-shadow: 0px 8px 24px rgba(0, 71, 187, 0.08);
+            transform: translateY(-2px);
+        }
+        .active-ticket-border {
+            border-left: 4px solid #00328a;
+        }
+        .secondary-ticket-border {
+            border-left: 4px solid #006d37;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface">
+<!-- TopAppBar -->
+<header class="w-full sticky top-0 z-50 bg-surface/80 backdrop-blur-md shadow-sm">
+<div class="max-w-[1200px] mx-auto flex justify-between items-center px-container-margin py-base">
+<div class="flex items-center gap-base">
+<span class="material-symbols-outlined text-primary" style="font-size: 32px;">account_balance</span>
+<h1 class="text-headline-md font-headline-md font-bold text-primary">PA GEN KANPE</h1>
+</div>
+<button class="bg-primary text-on-primary px-gutter py-base rounded-full font-label-md text-label-md transition-transform active:scale-95">
+                Get Started
+            </button>
+</div>
+</header>
+<main>
+<!-- Hero Section -->
+<section class="px-container-margin pt-section-gap pb-section-gap overflow-hidden">
+<div class="max-w-[1200px] mx-auto flex flex-col items-center text-center">
+<h2 class="font-display-lg text-display-lg text-primary mb-stack-md leading-tight">
+                    Réservez votre place, oubliez la file d'attente
+                </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mb-stack-lg">
+                    Gérez votre temps intelligemment avec notre solution de file d'attente bancaire numérique. Ne perdez plus une minute debout.
+                </p>
+<div class="flex flex-col sm:flex-row gap-gutter w-full sm:w-auto mb-section-gap">
+<button class="bg-primary text-on-primary px-8 py-4 rounded-xl font-headline-md text-headline-md shadow-lg shadow-primary/20 active:scale-95 transition-transform">
+                        Réserver un ticket
+                    </button>
+<button class="bg-surface-container-high text-primary px-8 py-4 rounded-xl font-headline-md text-headline-md border border-outline-variant active:scale-95 transition-transform">
+                        Voir comment ça marche
+                    </button>
+</div>
+<div class="relative w-full max-w-[320px] mx-auto">
+<!-- Smartphone Illustration using Image Placeholder -->
+<div class="relative z-10 rounded-[3rem] border-[8px] border-on-background bg-on-background overflow-hidden shadow-2xl">
+<img class="w-full h-auto aspect-[9/19] object-cover" data-alt="A professional high-end product photography shot of a modern smartphone displaying a sleek banking app interface. The screen shows a digital queue ticket with the number 'A-102', a status indicator in primary blue, and a progress bar showing wait time. The aesthetic is clean, minimalist, and high-trust, set against a soft corporate blue and white background with elegant lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDDR4tx8AOCwYxr_2g5Zfc9AqBWRbi6P7pGRfQS16x4LMRembUgScz_TbGZHe7CWuwA7d90sTZNVEnsosRPuY_a4VP7s7TE2_nkOXLp9KlbKriDq9C_jI6ugT2cDmRs9qjBOmm8ui452ljXFmRKKrMyglqMZQBykkpRMOSdBT0PENPVFt9tRcS3KyTrxTYFU9H94WjGe3lkXaACPHBU1Yppzwz5GF7kI60n1u6ZGarOABVvjfccTp0F"/>
+</div>
+<!-- Decorative elements -->
+<div class="absolute -z-10 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[140%] h-[140%] bg-primary-fixed/20 rounded-full blur-3xl"></div>
+</div>
+</div>
+</section>
+<!-- Comment ça marche Section -->
+<section class="bg-surface-container-low py-section-gap px-container-margin">
+<div class="max-w-[1200px] mx-auto">
+<h3 class="font-headline-lg text-headline-lg text-center text-on-background mb-section-gap">Comment ça marche</h3>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-stack-lg">
+<!-- Step 1 -->
+<div class="flex flex-col items-center text-center p-stack-lg">
+<div class="w-16 h-16 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center mb-stack-md">
+<span class="material-symbols-outlined" style="font-size: 32px;">qr_code_2</span>
+</div>
+<h4 class="font-headline-md text-headline-md text-on-background mb-stack-sm">1. Réservez votre ticket</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">Via notre application mobile ou directement sur une borne en agence.</p>
+</div>
+<!-- Step 2 -->
+<div class="flex flex-col items-center text-center p-stack-lg">
+<div class="w-16 h-16 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center mb-stack-md">
+<span class="material-symbols-outlined" style="font-size: 32px;">monitoring</span>
+</div>
+<h4 class="font-headline-md text-headline-md text-on-background mb-stack-sm">2. Suivez votre position</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">Consultez en temps réel le nombre de personnes devant vous.</p>
+</div>
+<!-- Step 3 -->
+<div class="flex flex-col items-center text-center p-stack-lg">
+<div class="w-16 h-16 rounded-full bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center mb-stack-md">
+<span class="material-symbols-outlined" style="font-size: 32px;">notifications_active</span>
+</div>
+<h4 class="font-headline-md text-headline-md text-on-background mb-stack-sm">3. Soyez notifié</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">Recevez une alerte dès que votre tour approche pour vous rendre au guichet.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Fonctionnalités clés Section (Bento Grid Style) -->
+<section class="py-section-gap px-container-margin">
+<div class="max-w-[1200px] mx-auto">
+<h3 class="font-headline-lg text-headline-lg text-center text-on-background mb-section-gap">Fonctionnalités clés</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<div class="tonal-card active-ticket-border p-gutter rounded-xl">
+<span class="material-symbols-outlined text-primary mb-stack-sm" style="font-size: 28px;">smartphone</span>
+<h5 class="font-headline-md text-headline-md mb-stack-sm">Ticket numérique</h5>
+<p class="font-label-md text-label-md text-on-surface-variant">Zéro papier, tout est dans votre téléphone pour une écologie maximale.</p>
+</div>
+<div class="tonal-card p-gutter rounded-xl">
+<span class="material-symbols-outlined text-primary mb-stack-sm" style="font-size: 28px;">print</span>
+<h5 class="font-headline-md text-headline-md mb-stack-sm">Ticket physique</h5>
+<p class="font-label-md text-label-md text-on-surface-variant">Support hybride pour les bornes en agence avec impression thermique.</p>
+</div>
+<div class="tonal-card secondary-ticket-border p-gutter rounded-xl">
+<span class="material-symbols-outlined text-secondary mb-stack-sm" style="font-size: 28px;">timer</span>
+<h5 class="font-headline-md text-headline-md mb-stack-sm">Suivi en temps réel</h5>
+<p class="font-label-md text-label-md text-on-surface-variant">Mises à jour instantanées sur votre temps d'attente estimé.</p>
+</div>
+<div class="tonal-card p-gutter rounded-xl">
+<span class="material-symbols-outlined text-primary mb-stack-sm" style="font-size: 28px;">sms</span>
+<h5 class="font-headline-md text-headline-md mb-stack-sm">Notifications</h5>
+<p class="font-label-md text-label-md text-on-surface-variant">Alertes par SMS et notifications push intelligentes.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Pour qui ? Section -->
+<section class="bg-surface-container py-section-gap px-container-margin">
+<div class="max-w-[1200px] mx-auto">
+<h3 class="font-headline-lg text-headline-lg text-center text-on-background mb-section-gap">Une solution pour tous</h3>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-stack-lg">
+<!-- Profile 1 -->
+<div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm border border-outline-variant">
+<div class="h-40 bg-cover bg-center" data-alt="A diverse young professional holding a sleek modern smartphone in a bright, sunlit modern bank lobby. The lighting is soft and airy, creating a feeling of ease and efficiency. Corporate modern aesthetic with clean glass and white marble textures in the background. High-quality lifestyle photography." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAQL6GRGsdW--lwyV_8QJ9YgCO4JA4b9XOBeM8gx2cxRRBGp0_av-LAofY2C-tIl3JE_kQCgmY5g5Rpbfp9TdvZWMdeTFy48DLfo5hQD00y4PvHypfwqaaMf1TwrWPs4qLjFnyoYZyao2lrQptF-gthFegNLauWOKUsPKgJYhkxgYJCFEAidAoEO9nNRwjknL-Pvzdsjnl3iuqqaqO39_C0kHcphXv4rGTVhyRcJAgYt9yIFW8XXQTz')"></div>
+<div class="p-gutter">
+<h5 class="font-headline-md text-headline-md text-primary mb-stack-sm">Client avec smartphone</h5>
+<p class="font-body-md text-body-md text-on-surface-variant">Autonomie complète, réservation à distance et notifications push personnalisées.</p>
+</div>
+</div>
+<!-- Profile 2 -->
+<div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm border border-outline-variant">
+<div class="h-40 bg-cover bg-center" data-alt="An older customer interacting with a sleek, minimalist digital kiosk in a professional bank branch. The environment is calm and organized. Focus on the intuitive user interface of the kiosk. Professional commercial photography with soft lighting and corporate tones." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCUOf0tIgQIuzcLgj-BJyzlS9MXMb4293vB6bwCn4VuIB8VP0ZevTRLpuU9JlR4DBuzAPdxFpnu5Erw8Q7LF5Ds1VJs1VuzHpIjMb1R96fL39ssBXfovMn6yeGCE1uWBleQK9UH1bU4CHJNtwKnLgMWSkzte8xMOUz_Ta2KHX9s4OMNm-w5zYVKFjqCZqKFktXNNVRmmu0Hbq0UoU4lVKioaA6ZF0FRLM_HLvKOW4SjbUL4msKLScFu')"></div>
+<div class="p-gutter">
+<h5 class="font-headline-md text-headline-md text-primary mb-stack-sm">Client sans smartphone</h5>
+<p class="font-body-md text-body-md text-on-surface-variant">Accompagnement via nos bornes interactives simples et tickets papier clairs.</p>
+</div>
+</div>
+<!-- Profile 3 -->
+<div class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm border border-outline-variant">
+<div class="h-40 bg-cover bg-center" data-alt="A focused bank teller working behind a clean, modern desk with a tablet displaying a management dashboard. The professional setting is bright and efficient. Deep blues and whites dominate the scene. Cinematic business lighting, high-end feel." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAIByUj_np1to-H3IQZdRp4aSQdkLfffIUfU44QaeQb7VLWb8ES_r9znZJ6SJeU454hQvwJ9XoOHCOx1ZhUHxPCSE_D078WUTzW7z_SfgG8MgE26TlNLI13EL4yeMXq9JD_UGvcD7yTwz5QFRqwsR3Cot_suLu8LZB18OfnyKZWRLz1EISRjbizBcMax-ROTCU3HLugevgwKJ0YD7iAKNmEe6vkblLkIFZTArDK-0PrK4QiHw79LeJT')"></div>
+<div class="p-gutter">
+<h5 class="font-headline-md text-headline-md text-primary mb-stack-sm">Personnel de banque</h5>
+<p class="font-body-md text-body-md text-on-surface-variant">Tableau de bord de gestion pour optimiser le flux des guichets et réduire le stress.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Statistiques Banner -->
+<section class="py-section-gap px-container-margin">
+<div class="max-w-[1200px] mx-auto bg-primary rounded-[2rem] p-stack-lg md:p-section-gap text-on-primary flex flex-col md:flex-row items-center justify-around gap-section-gap relative overflow-hidden">
+<!-- Background Decoration -->
+<div class="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-20 -mt-20"></div>
+<div class="absolute bottom-0 left-0 w-48 h-48 bg-white/5 rounded-full -ml-10 -mb-10"></div>
+<div class="text-center">
+<span class="font-display-lg text-display-lg block mb-stack-sm">45%</span>
+<p class="font-headline-md text-headline-md opacity-90">Temps d'attente réduit</p>
+</div>
+<div class="h-12 w-[2px] bg-on-primary/20 hidden md:block"></div>
+<div class="text-center">
+<span class="font-display-lg text-display-lg block mb-stack-sm">5000+</span>
+<p class="font-headline-md text-headline-md opacity-90">Tickets traités par jour</p>
+</div>
+</div>
+</section>
+<!-- Final CTA -->
+<section class="py-section-gap px-container-margin text-center">
+<div class="max-w-[800px] mx-auto">
+<h3 class="font-display-lg text-display-lg text-primary mb-stack-lg">Prêt à transformer votre attente ?</h3>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-section-gap">
+                    Rejoignez les banques qui ont déjà choisi l'excellence et l'efficacité opérationnelle. Offrez à vos clients la liberté qu'ils méritent.
+                </p>
+<button class="bg-secondary text-on-secondary px-12 py-5 rounded-full font-headline-md text-headline-md shadow-xl shadow-secondary/20 hover:bg-secondary/90 transition-all active:scale-95">
+                    Commencer maintenant
+                </button>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="w-full bg-surface-container-lowest border-t border-outline-variant">
+<div class="max-w-[1200px] mx-auto px-container-margin py-section-gap flex flex-col md:flex-row justify-between items-start gap-stack-lg">
+<div class="flex flex-col gap-base max-w-[400px]">
+<div class="flex items-center gap-base">
+<span class="material-symbols-outlined text-primary">account_balance</span>
+<span class="text-headline-md font-headline-md font-bold text-primary">PA GEN KANPE</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                    © 2024 PA GEN KANPE. All rights reserved. Efficiency, transparency, and trust in every queue.
+                </p>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-stack-lg">
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#">Privacy Policy</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#">Terms of Service</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#">Contact Support</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#">Global Locations</a>
+</div>
+</div>
+</footer>
+<script>
+        // Micro-interactions and subtle scroll animations
+        document.addEventListener('DOMContentLoaded', () => {
+            const observerOptions = {
+                threshold: 0.1
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('opacity-100', 'translate-y-0');
+                        entry.target.classList.remove('opacity-0', 'translate-y-8');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.tonal-card, h2, h3, .grid > div').forEach(el => {
+                el.classList.add('transition-all', 'duration-700', 'opacity-0', 'translate-y-8');
+                observer.observe(el);
+            });
+        });
+    </script>
+</body></html>
